@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Pollution Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out;
+        }
+        .quiz-card:hover {
+            transform: translateY(-5px);
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateX(4px);
+            background-color: #e0f2fe; /* light blue */
+            border-color: #38bdf8; /* sky blue */
+        }
+        .option-btn.correct {
+            background-color: #dcfce7; /* light green */
+            border-color: #4ade80; /* green */
+            color: #166534; /* dark green */
+        }
+        .option-btn.incorrect {
+            background-color: #fee2e2; /* light red */
+            border-color: #f87171; /* red */
+            color: #991b1b; /* dark red */
+        }
+        .submit-btn {
+            background: linear-gradient(90deg, #38bdf8, #3b82f6);
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+        }
+        .print-btn {
+            transition: all 0.3s ease;
+        }
+        .print-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(71, 85, 105, 0.4);
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+            #start-screen, #quiz-screen, .no-print {
+                display: none !important;
+            }
+            #result-screen {
+                display: block !important;
+                max-width: 100%;
+                width: 100%;
+            }
+            .quiz-card {
+                box-shadow: none;
+                border: 2px solid #e5e7eb;
+                margin: 0;
+                padding: 2rem;
+            }
+            html, body {
+                height: auto;
+                font-size: 12pt;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="w-full max-w-2xl mx-auto">
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="quiz-card bg-white p-8 rounded-2xl text-center">
+            <h1 class="text-4xl font-bold text-slate-800 mb-4">Advanced Pollution Quiz (MSc Level)</h1>
+            <p class="text-slate-600 mb-8">Test your advanced knowledge on Air and Noise Pollution.</p>
+            <div class="max-w-md mx-auto">
+                <input type="text" id="participant-name" placeholder="Enter your name" class="w-full px-5 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition mb-4">
+                <button id="start-btn" class="submit-btn text-white font-bold py-3 px-8 rounded-lg w-full text-lg">Start Quiz</button>
+            </div>
+             <p id="name-error" class="text-red-500 mt-2 hidden">Please enter your name to start.</p>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden quiz-card bg-white p-8 rounded-2xl">
+            <div class="flex justify-between items-center mb-6">
+                 <p class="text-slate-600 text-sm">Question <span id="question-number"></span> of 10</p>
+                 <p id="timer" class="text-sky-600 font-semibold bg-sky-100 px-3 py-1 rounded-full text-sm">Time: 20s</p>
+            </div>
+            <h2 id="question-text" class="text-xl font-semibold text-slate-800 mb-8 min-h-[96px]"></h2>
+            <div id="options-container" class="space-y-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <div class="mt-8 text-right">
+                <button id="next-btn" class="submit-btn text-white font-bold py-2 px-6 rounded-lg hidden">Next Question</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden quiz-card bg-white p-8 rounded-2xl text-center">
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">Quiz Completed!</h1>
+            <p class="text-lg text-slate-600 mb-6">Analysis for <span id="result-name" class="font-bold text-sky-600"></span>:</p>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 max-w-sm mx-auto mb-8">
+                <p class="text-lg text-slate-700">Your Final Score is</p>
+                <p id="score-text" class="text-6xl font-extrabold text-slate-800 my-3"></p>
+                <p id="feedback-text" class="text-slate-500"></p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center no-print">
+                <button id="restart-btn" class="submit-btn text-white font-bold py-3 px-8 rounded-lg text-lg w-full sm:w-auto">Retake Quiz</button>
+                <button id="print-btn" class="print-btn bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-8 rounded-lg text-lg w-full sm:w-auto">
+                    <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Print Result
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Peroxyacetyl Nitrate (PAN), a key component of photochemical smog, is a secondary pollutant formed through the atmospheric reaction of:",
+                options: ["Sulfur dioxide with water vapor", "Nitrogen oxides (NOx) with ozone in the stratosphere", "Volatile Organic Compounds (VOCs) with nitrogen oxides in the presence of sunlight", "Carbon monoxide with ground-level ozone"],
+                answer: "Volatile Organic Compounds (VOCs) with nitrogen oxides in the presence of sunlight"
+            },
+            {
+                question: "The Equivalent Continuous Sound Level (Leq) represents:",
+                options: ["The peak noise level recorded over a specific period", "The average of the maximum and minimum sound levels", "The constant sound level that would have the same acoustic energy as the actual fluctuating sound over a given time", "The sound level exceeded for 90% of the measurement time (L90)"],
+                answer: "The constant sound level that would have the same acoustic energy as the actual fluctuating sound over a given time"
+            },
+            {
+                question: "Why are PM2.5 particles considered more hazardous to human health than PM10 particles?",
+                options: ["They are chemically more reactive than PM10", "They can penetrate deeper into the respiratory system, reaching the alveoli and entering the bloodstream", "They have a longer atmospheric residence time, increasing exposure", "They are the primary carriers of heavy metals like lead"],
+                answer: "They can penetrate deeper into the respiratory system, reaching the alveoli and entering the bloodstream"
+            },
+            {
+                question: "In outdoor sound propagation, atmospheric absorption results in greater attenuation at:",
+                options: ["Lower frequencies", "Higher frequencies", "All frequencies equally", "Lower temperatures regardless of frequency"],
+                answer: "Higher frequencies"
+            },
+            {
+                question: "Which radical species is often called the 'detergent' of the troposphere due to its crucial role in oxidizing most atmospheric pollutants?",
+                options: ["Nitrate radical (NO3•)", "Peroxy radical (RO2•)", "Hydroxyl radical (•OH)", "Chlorine radical (Cl•)"],
+                answer: "Hydroxyl radical (•OH)"
+            },
+            {
+                question: "Chronic exposure to environmental noise is linked to hypertension primarily through the activation of which physiological system?",
+                options: ["The digestive system", "The sympathetic nervous system and the endocrine stress hormone axis", "The parasympathetic nervous system for relaxation", "The lymphatic system for fluid balance"],
+                answer: "The sympathetic nervous system and the endocrine stress hormone axis"
+            },
+            {
+                question: "A Flue Gas Desulfurization (FGD) system, using a wet scrubber with a limestone slurry, primarily removes which pollutant?",
+                options: ["Nitrogen Oxides (NOx)", "Carbon Monoxide (CO)", "Particulate Matter (PM)", "Sulfur Dioxide (SO2)"],
+                answer: "Sulfur Dioxide (SO2)"
+            },
+            {
+                question: "The 'A-weighting' network (dBA) is applied to sound level measurements because it:",
+                options: ["Amplifies low-frequency sounds to match human hearing", "Corrects for atmospheric pressure variations", "Approximates the frequency response of the human ear at typical listening levels", "Measures the peak sound pressure level for impact noise"],
+                answer: "Approximates the frequency response of the human ear at typical listening levels"
+            },
+            {
+                question: "Under which atmospheric condition would ground-level air pollution dispersion be most severely limited, leading to high concentration episodes?",
+                options: ["A strong, unstable lapse rate", "High wind speeds and mechanical turbulence", "A pronounced temperature inversion layer", "A neutral adiabatic lapse rate with moderate winds"],
+                answer: "A pronounced temperature inversion layer"
+            },
+            {
+                question: "The Day-Night Average Sound Level (Ldn) applies a 10 dB 'penalty' to noise levels occurring during which period to account for increased annoyance?",
+                options: ["6:00 AM to 7:00 PM", "7:00 PM to 10:00 PM", "10:00 PM to 7:00 AM", "Midnight to 6:00 AM"],
+                answer: "10:00 PM to 7:00 AM"
+            }
+        ];
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const participantNameInput = document.getElementById('participant-name');
+        const nameError = document.getElementById('name-error');
+        
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const timerEl = document.getElementById('timer');
+
+        const resultNameEl = document.getElementById('result-name');
+        const scoreTextEl = document.getElementById('score-text');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const restartBtn = document.getElementById('restart-btn');
+        const printBtn = document.getElementById('print-btn');
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let participantName = "";
+        let timer;
+        let timeLeft = 20; // Increased time for more complex questions
+
+        // Functions
+        function startQuiz() {
+            participantName = participantNameInput.value.trim();
+            if (participantName === "") {
+                nameError.classList.remove('hidden');
+                return;
+            }
+            nameError.classList.add('hidden');
+            
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = quizData[currentQuestionIndex];
+            questionNumberEl.innerText = currentQuestionIndex + 1;
+            questionTextEl.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'border', 'border-slate-300', 'rounded-lg', 'text-slate-700', 'font-medium');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 20;
+            timerEl.textContent = `Time: ${timeLeft}s`;
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = `Time: ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function handleTimeout() {
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if(button.innerText === quizData[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                }
+            });
+            nextBtn.classList.remove('hidden');
+        }
+
+        function resetState() {
+            clearInterval(timer);
+            nextBtn.classList.add('hidden');
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            clearInterval(timer);
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.innerText === quizData[currentQuestionIndex].answer;
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                score++;
+            } else {
+                selectedBtn.classList.add('incorrect');
+            }
+
+            Array.from(optionsContainer.children).forEach(button => {
+                if (button.innerText === quizData[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            resultNameEl.innerText = participantName;
+            scoreTextEl.innerText = `${score} / ${quizData.length}`;
+
+            let feedback = '';
+            const percentage = (score / quizData.length) * 100;
+            if (percentage >= 80) {
+                feedback = "Exceptional! Your understanding is at an expert level.";
+            } else if (percentage >= 50) {
+                feedback = "Solid performance. You have a strong grasp of the core concepts.";
+            } else {
+                feedback = "A good foundation. Further review of advanced topics is recommended.";
+            }
+            feedbackTextEl.innerText = feedback;
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            participantNameInput.value = '';
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+        printBtn.addEventListener('click', () => {
+            window.print();
+        });
+    </script>
+</body>
+</html>
